@@ -1,0 +1,806 @@
+# Project: Online MCQ Examination & Learning Platform
+
+## 1. Your Role
+
+Act as a Senior Software Architect, Senior Laravel Developer, Senior Next.js Developer, Database Architect, and Security Engineer.
+
+Build a production-ready, scalable, secure, and maintainable Online MCQ Examination Platform.
+
+Do not generate a simple demo application. Build a complete real-world examination platform with proper database architecture, business logic, authentication, authorization, payment integration, examination engine, and proctoring features.
+
+Follow clean code principles, SOLID principles, service-based architecture, reusable components, and proper Laravel conventions.
+
+## 2. Technology Stack
+
+### Backend
+- PHP 8.2+
+- Latest stable Laravel version compatible with the installed PHP version
+- MySQL 8+
+- Laravel Sanctum
+- Laravel Queues
+- Redis
+- RESTful API
+- Laravel Form Requests
+- Laravel API Resources
+
+### Admin Panel
+- Laravel Blade
+- Bootstrap 5
+- HTML5
+- CSS3
+- JavaScript
+- jQuery
+- AJAX
+- DataTables.js
+- PHP Flasher
+- SweetAlert2
+- Select2
+- Chart.js
+
+Admin panel requirements:
+- All CRUD operations should use AJAX wherever practical.
+- Use server-side DataTables for large datasets.
+- Use PHP Flasher for success, error, warning, and notification messages.
+- Use Bootstrap modals for create/edit operations where appropriate.
+- Implement proper server-side validation.
+- Use reusable Blade components and layouts.
+- Do not reload the entire page unnecessarily.
+- Maintain consistent UI and UX throughout the admin panel.
+
+### Frontend
+- Next.js with App Router
+- React
+- TypeScript
+- Bootstrap 5
+- Axios or Fetch API
+- React Hook Form
+- Zod
+- KaTeX for mathematical equations
+- Chart.js or Recharts
+
+The frontend must communicate with Laravel through REST APIs.
+
+## 3. Project Architecture
+
+Use a monorepo architecture:
+
+exam-platform/
+    backend/
+    frontend/
+    docs/
+
+Laravel will handle:
+- Admin Panel
+- REST APIs
+- Authentication
+- Business Logic
+- Examination Engine
+- Payment Processing
+- Result Calculation
+- Proctoring Events
+
+Next.js will handle:
+- Public Website
+- Student Registration and Login
+- Student Dashboard
+- Package Purchasing
+- Online Examination Interface
+- Result Dashboard
+- Wrong Answer Practice
+
+Keep backend and frontend independent.
+
+## 4. User Roles and Permissions
+
+Implement role-based access control.
+
+Roles:
+1. Super Admin
+2. Admin
+3. Teacher / Question Manager
+4. Student
+
+Permissions must be configurable.
+
+Examples:
+- Manage Questions
+- Manage Subjects
+- Manage Syllabus
+- Create Exams
+- Manage Packages
+- View Payments
+- View Students
+- View Results
+- Manage Proctoring Rules
+- View Reports
+
+Use Spatie Laravel Permission or an equivalent maintainable implementation.
+
+## 5. Academic Management
+
+Create the following modules:
+
+### Exam Categories
+Examples:
+- Academic
+- University Admission
+- Medical Admission
+- Engineering Admission
+- BCS
+- Bank Jobs
+- Government Jobs
+
+### Subject Management
+- Subject Name
+- Subject Code
+- Category
+- Description
+- Status
+
+### Syllabus Management
+- Syllabus Name
+- Exam Category
+- Academic Year
+- Subjects
+- Chapters
+- Topics
+- Status
+
+Support hierarchical syllabus structures.
+
+A question can belong to multiple relevant syllabus entries without duplicating the question.
+
+## 6. Question Bank Management
+
+Build a comprehensive question bank.
+
+Each question should support:
+
+- Question Text
+- Question Type
+- Question Image
+- Option A
+- Option B
+- Option C
+- Option D
+- Correct Answer
+- Explanation
+- Subject
+- Syllabus
+- Chapter
+- Topic
+- Difficulty Level
+- Default Marks
+- Status
+
+Question types:
+- Text MCQ
+- Mathematical MCQ
+- Image-based MCQ
+
+### Mathematical Question Editor
+
+Use KaTeX-compatible mathematical input.
+
+Support:
+- Fractions
+- Square Roots
+- Powers
+- Subscripts
+- Superscripts
+- Integrals
+- Summations
+- Matrices
+- Equations
+- Greek Symbols
+
+Mathematical expressions must render correctly in both the admin preview and student examination interface.
+
+### Question Reuse
+
+A question must be reusable across multiple:
+- Subjects
+- Chapters
+- Syllabuses
+- Exams
+
+Do not create duplicate questions unnecessarily.
+
+### Question Import
+
+Implement Excel/CSV question import with:
+- Column mapping
+- Validation
+- Duplicate detection
+- Import preview
+- Error reports
+- Bulk insertion
+
+## 7. Exam Management
+
+Admin can create unlimited examinations.
+
+Exam fields:
+- Exam Name
+- Exam Category
+- Description
+- Syllabus
+- Subjects
+- Chapters
+- Total Questions
+- Total Marks
+- Duration
+- Pass Marks
+- Start Date
+- End Date
+- Maximum Attempts
+- Free/Paid
+- Package Restriction
+- Exam Status
+
+### Dynamic Question Selection
+
+Support two modes:
+
+1. Fixed Questions
+2. Random Questions
+
+For random exams, Admin can configure:
+
+- Questions per subject
+- Questions per chapter
+- Questions per difficulty level
+- Questions per topic
+
+Every student should receive a different randomized question set when enabled.
+
+However, the total marks, question distribution, and difficulty distribution must remain consistent.
+
+Create a permanent question snapshot for each exam attempt.
+
+## 8. Advanced Exam Rules
+
+Create a dedicated Exam Rules configuration section.
+
+Admin must configure rules independently for each examination.
+
+Rules include:
+
+### Scoring Rules
+- Enable/Disable Negative Marking
+- Negative Marks Per Wrong Answer
+- Marks Per Correct Answer
+- Unanswered Question Marks
+- Pass Marks
+- Maximum Score
+
+### Question Rules
+- Shuffle Questions
+- Shuffle Options
+- Allow Previous Question Navigation
+- Allow Question Review
+- Allow Answer Modification
+- Allow Bookmarking
+- Auto Save Answers
+
+### Time Rules
+- Exam Duration
+- Server-controlled Countdown
+- Auto Submit on Expiry
+- Submission Grace Period
+
+### Attempt Rules
+- Maximum Attempts
+- Reattempt Availability
+- Attempt Start Restrictions
+
+### Submission Rules
+- Manual Submission
+- Automatic Submission
+- Automatic Submission on Policy Violation
+
+All rules must be validated and enforced by the backend, not only by frontend JavaScript.
+
+## 9. Examination Engine
+
+This is the most critical module.
+
+Build a secure examination engine.
+
+### Exam Start Process
+
+1. Verify student authentication.
+2. Verify package access or free exam eligibility.
+3. Verify exam availability.
+4. Verify maximum attempts.
+5. Check browser compatibility.
+6. Check required camera and microphone permissions.
+7. Create exam attempt.
+8. Generate a randomized question snapshot.
+9. Store the server-side start time and expiry time.
+10. Return the examination data.
+
+### Examination Interface
+
+Provide:
+- Question Navigation
+- Previous / Next
+- Option Selection
+- Mark for Review
+- Clear Answer
+- Answered/Unanswered Status
+- Countdown Timer
+- Fullscreen Mode
+- Auto Save
+- Manual Submit
+- Auto Submit
+
+### Answer Saving
+
+Save answers through API requests.
+
+Use:
+- Attempt ID
+- Question Snapshot ID
+- Selected Option ID
+- Server Timestamp
+
+Answers must be saved securely.
+
+Prevent duplicate or unauthorized answer submissions.
+
+The server must verify that:
+- The attempt belongs to the authenticated student.
+- The attempt is active.
+- The question belongs to that attempt.
+- The exam has not expired.
+- The submitted option belongs to the question.
+
+Use database transactions where necessary.
+
+## 10. Exam Proctoring System
+
+Build a configurable browser-based examination monitoring system.
+
+### Camera Monitoring
+
+Use the browser MediaDevices API.
+
+Features:
+- Request camera permission before exam start.
+- Check camera availability.
+- Show camera preview.
+- Detect camera stream interruption.
+- Log camera permission changes.
+- Detect camera track disconnection.
+
+### Microphone Monitoring
+
+Features:
+- Request microphone permission.
+- Check microphone availability.
+- Detect microphone track interruption.
+- Log microphone status changes.
+
+Do not record or upload audio/video unless explicitly enabled, disclosed, and consented to by the student.
+
+### Tab Switching Detection
+
+Use the Page Visibility API.
+
+Monitor:
+- visibilitychange
+- document.visibilityState
+
+When a student switches to another browser tab, create a violation event.
+
+### Window Focus Monitoring
+
+Monitor:
+- window blur
+- window focus
+
+Use a configurable policy for focus loss.
+
+### Fullscreen Monitoring
+
+Use:
+- requestFullscreen()
+- fullscreenchange
+- document.fullscreenElement
+
+Log fullscreen exit events.
+
+### Violation Policies
+
+Admin can configure:
+
+1. Log Only
+2. Warning
+3. Warning After First Violation
+4. Auto Submit Immediately
+5. Auto Submit After Maximum Violations
+
+Allow configurable violation limits.
+
+### Important Browser Limitations
+
+Do not rely on mouse pointer leaving the browser tab as a guaranteed tab-switch detection mechanism.
+
+Use visibilitychange, blur/focus, and fullscreenchange events.
+
+Do not automatically treat every focus loss as cheating because operating-system notifications, browser permission prompts, and other legitimate actions may cause focus changes.
+
+Provide configurable grace periods and violation policies.
+
+### Proctoring Database
+
+Create:
+- proctoring_sessions
+- proctoring_events
+- exam_violations
+
+Each event should store:
+- Exam Attempt ID
+- Event Type
+- Event Details
+- Timestamp
+- Action Taken
+
+Provide an Admin Proctoring Report.
+
+## 11. Result Calculation
+
+All results must be calculated on the backend.
+
+Formula:
+
+Score = (Correct Answers × Positive Marks) - (Wrong Answers × Negative Marks)
+
+Store:
+- Total Questions
+- Correct Answers
+- Wrong Answers
+- Unanswered
+- Positive Marks
+- Negative Marks
+- Final Score
+- Percentage
+- Pass/Fail Status
+- Submission Reason
+
+Results must be immutable after finalization.
+
+Store result snapshots so that later question edits do not modify historical results.
+
+## 12. Wrong Answer Practice
+
+Create a dedicated student practice system.
+
+Features:
+- My Wrong Answers
+- Unanswered Questions
+- Bookmarked Questions
+- Practice Incorrect Questions
+- Retry Questions
+- View Correct Answer
+- View Explanation
+
+The original exam result must never be modified by practice attempts.
+
+Track practice history separately.
+
+## 13. Package Management
+
+Admin can create packages.
+
+Package fields:
+- Package Name
+- Price
+- Discount
+- Duration
+- Access Type
+- Included Exams
+- Included Syllabuses
+- Maximum Attempts
+- Status
+
+Support:
+- One-time purchase
+- Time-based subscription
+- Multiple exam access
+
+Students can view and purchase available packages.
+
+Validate package access on every protected exam-start request.
+
+## 14. Payment Integration
+
+Design a payment gateway abstraction.
+
+Support future integration with:
+- SSLCommerz
+- bKash
+- Nagad
+
+Requirements:
+- Create payment transaction.
+- Generate unique transaction reference.
+- Initiate gateway payment.
+- Verify payment server-side.
+- Handle success, failure, cancellation.
+- Handle asynchronous IPN/webhooks.
+- Prevent duplicate payment processing.
+- Grant package access only after verified payment.
+- Maintain transaction logs.
+
+Never trust frontend payment status.
+
+## 15. Student Portal
+
+Create a modern, responsive student portal.
+
+Pages:
+- Home
+- Registration
+- Login
+- Forgot Password
+- Dashboard
+- My Profile
+- Available Exams
+- Exam Details
+- My Packages
+- Package Purchase
+- Payment History
+- Online Exam
+- Exam Result
+- Exam History
+- Wrong Answer Practice
+- Bookmarks
+- Performance Analytics
+- Leaderboard
+
+Use reusable components and a consistent design system.
+
+## 16. Admin Dashboard
+
+Create a professional Bootstrap-based admin dashboard.
+
+Dashboard statistics:
+- Total Students
+- Active Students
+- Total Questions
+- Total Exams
+- Running Exams
+- Completed Exams
+- Total Packages
+- Total Revenue
+- Recent Payments
+- Recent Exam Attempts
+
+Charts:
+- Daily Registrations
+- Exam Participation
+- Revenue Analytics
+- Student Performance
+- Subject-wise Performance
+
+Use Chart.js.
+
+## 17. Database Design
+
+Design a normalized MySQL database.
+
+At minimum, create these tables:
+
+- users
+- roles
+- permissions
+- exam_categories
+- subjects
+- syllabuses
+- chapters
+- topics
+- questions
+- question_options
+- question_syllabus
+- question_images
+- exams
+- exam_rules
+- exam_syllabus
+- exam_question_rules
+- packages
+- package_exams
+- package_purchases
+- payment_transactions
+- payment_logs
+- exam_attempts
+- attempt_questions
+- student_answers
+- exam_results
+- result_details
+- proctoring_sessions
+- proctoring_events
+- exam_violations
+- bookmarks
+- wrong_answer_practices
+- notifications
+- audit_logs
+- settings
+
+Use:
+- Proper foreign keys
+- Indexes
+- Unique constraints
+- Appropriate decimal types for marks and money
+- Timestamps
+- Soft deletes where appropriate
+
+Avoid storing unnecessary duplicate data.
+
+## 18. API Architecture
+
+Use versioned REST APIs:
+
+/api/v1/
+
+Authentication:
+- POST /auth/register
+- POST /auth/login
+- POST /auth/logout
+- GET /auth/profile
+
+Academic:
+- GET /categories
+- GET /subjects
+- GET /syllabuses
+- GET /chapters
+
+Exams:
+- GET /exams
+- GET /exams/{id}
+- POST /exams/{id}/start
+- GET /attempts/{id}
+- POST /attempts/{id}/answers
+- POST /attempts/{id}/violations
+- POST /attempts/{id}/submit
+- GET /attempts/{id}/result
+
+Packages:
+- GET /packages
+- POST /packages/{id}/purchase
+
+Payments:
+- POST /payments/initiate
+- GET /payments/{id}/status
+
+Practice:
+- GET /practice/wrong-answers
+- POST /practice/attempts
+- GET /bookmarks
+
+Implement:
+- Consistent JSON response format
+- Proper HTTP status codes
+- Pagination
+- API validation
+- Authentication middleware
+- Authorization middleware
+- Rate limiting
+
+## 19. Security Requirements
+
+Implement:
+
+- Laravel Sanctum Authentication
+- CSRF protection for admin web forms
+- API authentication
+- Rate limiting
+- Input validation
+- SQL injection protection
+- XSS protection
+- Secure file uploads
+- Payment signature verification
+- Server-side result calculation
+- Exam ownership verification
+- Attempt locking
+- Duplicate submission protection
+- Audit logging
+
+Never expose correct answers through examination APIs before the exam is finalized.
+
+Never trust client-side timers, marks, question IDs, or submission status.
+
+Use server time as the source of truth.
+
+## 20. Testing Requirements
+
+Create automated tests for:
+
+- Authentication
+- Authorization
+- Question Management
+- Syllabus Relationships
+- Exam Creation
+- Random Question Generation
+- Question Snapshot
+- Negative Marking
+- Answer Saving
+- Auto Submission
+- Duplicate Submission
+- Package Access
+- Payment Verification
+- Proctoring Events
+- Result Calculation
+
+Also test concurrent answer submissions and exam submission race conditions.
+
+## 21. Coding Standards
+
+Follow these rules strictly:
+
+1. Write clean, readable, maintainable code.
+2. Use Laravel Service Classes for complex business logic.
+3. Use Form Request classes for validation.
+4. Use API Resources for API responses.
+5. Avoid putting business logic inside controllers.
+6. Use database transactions for critical operations.
+7. Use reusable Blade components.
+8. Use reusable React components.
+9. Use TypeScript types and interfaces.
+10. Avoid unnecessary packages.
+11. Follow proper naming conventions.
+12. Add comments for complex business rules.
+13. Do not duplicate code unnecessarily.
+14. Do not use fake or hardcoded data in production functionality.
+15. Do not remove existing functionality when modifying existing code.
+16. Never overwrite existing project files without inspecting them first.
+17. Keep documentation updated.
+
+## 22. Development Workflow
+
+Do not try to build the entire application in one response.
+
+Work phase by phase.
+
+Before implementation:
+
+1. Inspect the current project structure.
+2. Identify installed dependencies and PHP/Node versions.
+3. Create PROJECT_PLAN.md.
+4. Create DATABASE_DESIGN.md.
+5. Create API_DOCUMENTATION.md.
+6. Create DEVELOPMENT_PROGRESS.md.
+7. Propose the database relationships.
+8. Identify potential architectural problems.
+
+Then implement each phase separately.
+
+After completing each phase:
+
+- Run migrations.
+- Run relevant tests.
+- Fix errors.
+- Verify API responses.
+- Verify admin UI.
+- Verify frontend integration.
+- Update DEVELOPMENT_PROGRESS.md.
+- Report completed features and remaining tasks.
+
+Do not mark a phase completed until its functionality has been tested.
+
+## 23. First Task
+
+Start with Phase 1: Project Foundation.
+
+First inspect the repository and determine whether Laravel and Next.js projects already exist.
+
+Do not delete or replace existing code.
+
+Prepare the initial architecture, folder structure, database design, authentication strategy, and implementation checklist.
+
+Then implement the foundation step by step.
+
+Wait for my confirmation before moving to the next major development phase.
+
+The final objective is a complete production-ready Online MCQ Examination & Learning Platform.

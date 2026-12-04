@@ -1,0 +1,89 @@
+name: studyaid
+
+x-backend-common: &backend-common
+  build:
+    context: ./backend
+  image: studyaid-backend:latest
+  restart: unless-stopped
+  env_file: ./backend/.env.docker
+  volumes:
+    - backend_storage:/var/www/storage
+  networks: [studyaid]
+
+services:
+  mysql:
+    image: mysql:8.0
+    restart: unless-stopped
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    environment:
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    networks: [studyaid]
+
+  backend:
+    <<: *backend-common
+    environment:
+      CONTAINER_ROLE: app
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+  queue:
+    <<: *backend-common
+    environment:
+      CONTAINER_ROLE: queue
+    command: ["php", "artisan", "queue:work", "--sleep=3", "--tries=3", "--max-time=3600"]
+    depends_on:
+      - backend
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        NEXT_PUBLIC_API_URL: /api/v1
+    image: studyaid-frontend:latest
+    restart: unless-stopped
+    networks: [studyaid]
+
+  nginx:
+    image: nginx:1.27-alpine
+    restart: unless-stopped
+    ports:
+      - "${NGINX_PORT:-8200}:80"
+    volumes:
+      - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./backend/public:/var/www/public:ro
+      - backend_storage:/var/www/storage:ro
+    depends_on:
+      - backend
+      - frontend
+    networks: [studyaid]
+
+  ngrok:
+    image: ngrok/ngrok:latest
+    restart: unless-stopped
+    command: ["http", "nginx:80", "--url=https://${NGROK_DOMAIN}", "--log=stdout"]
+    environment:
+      NGROK_AUTHTOKEN: ${NGROK_AUTHTOKEN}
+    ports:
+      - "4040:4040"
+    depends_on:
+      - nginx
+    networks: [studyaid]
+    profiles: ["public"]
+
+volumes:
+  mysql_data:
+  backend_storage:
+
+networks:
+  studyaid:
